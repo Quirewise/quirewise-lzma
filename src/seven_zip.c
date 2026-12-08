@@ -261,7 +261,7 @@ int qwlzma_inflate_7z_chain(
             return 0;
         }
         return qwdeflate_inflate_raw(input, input_size,
-                                          output, output_size);
+                                     output, output_size) == QW_STATUS_OK;
     }
     if (lzma1_count + lzma2_count == 0u) {
         if (active_coder_count != 0u) return 0;
