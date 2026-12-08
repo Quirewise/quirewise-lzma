@@ -219,11 +219,10 @@ static int apply_7z_filter(const QwLzma7zCoder *coder,
     }
 }
 
-int qwlzma_inflate_7z_chain(
+static int qwlzma_inflate_7z_chain_impl(
     const QwLzma7zCoder *coders, size_t coder_count,
     const uint8_t *input, size_t input_size,
-    uint8_t *output, size_t output_size, size_t memory_limit)
-{
+    uint8_t *output, size_t output_size, size_t memory_limit){
     size_t active_coder_count = 0u;
     size_t deflate_count = 0u;
     size_t deflate_index = SIZE_MAX;
@@ -286,3 +285,12 @@ int qwlzma_inflate_7z_chain(
     }
     return 1;
 }
+QwStatus qwlzma_inflate_7z_chain(
+    const QwLzma7zCoder *coders, size_t coder_count,
+    const uint8_t *input, size_t input_size,
+    uint8_t *output, size_t output_size, size_t memory_limit) {
+    return qwlzma_inflate_7z_chain_impl(coders, coder_count, input, input_size, output, output_size, memory_limit)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+

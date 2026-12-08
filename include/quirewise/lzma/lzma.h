@@ -19,6 +19,8 @@
  * concatenation.
  */
 
+#include "quirewise/types/status.h"
+
 #include <stddef.h>
 #include <stdint.h>
 
@@ -61,7 +63,7 @@ uint32_t qwlzma_abi_version(void);
  * `memory_limit` caps decoder-owned allocations. Returns 1 on success.
  * Input and output buffers must not overlap.
  */
-int qwlzma_inflate_xz(const uint8_t *input, size_t input_size,
+QwStatus qwlzma_inflate_xz(const uint8_t *input, size_t input_size,
                       uint8_t *output, size_t output_size,
                       size_t memory_limit);
 
@@ -69,7 +71,7 @@ int qwlzma_inflate_xz(const uint8_t *input, size_t input_size,
  * Decodes an XZ stream prefix into exactly `output_size` bytes, stopping when
  * the output fills (the trailer and remaining input may be unvalidated).
  */
-int qwlzma_inflate_xz_prefix(const uint8_t *input, size_t input_size,
+QwStatus qwlzma_inflate_xz_prefix(const uint8_t *input, size_t input_size,
                              uint8_t *output, size_t output_size,
                              size_t memory_limit);
 
@@ -77,7 +79,7 @@ int qwlzma_inflate_xz_prefix(const uint8_t *input, size_t input_size,
  * Decodes a 7z coder chain. `coders` is the chain as stored in the archive
  * header; `coder_count` must be 1..QWLZMA_7Z_MAX_CODERS. Returns 1 on success.
  */
-int qwlzma_inflate_7z_chain(const QwLzma7zCoder *coders, size_t coder_count,
+QwStatus qwlzma_inflate_7z_chain(const QwLzma7zCoder *coders, size_t coder_count,
                             const uint8_t *input, size_t input_size,
                             uint8_t *output, size_t output_size,
                             size_t memory_limit);

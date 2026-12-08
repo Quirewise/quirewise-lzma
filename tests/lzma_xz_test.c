@@ -49,30 +49,30 @@ int main(void)
     uint8_t doubled_output[sizeof(output) * 2u];
 
     CHECK(qwlzma_inflate_xz(xz_stream, sizeof(xz_stream), output,
-                                    sizeof(output), 64u * 1024u * 1024u));
+                                    sizeof(output), 64u * 1024u * 1024u) == QW_STATUS_OK);
     CHECK(memcmp(output, expected, sizeof(output)) == 0);
     CHECK(qwlzma_inflate_xz_prefix(
         xz_stream, sizeof(xz_stream), prefix, sizeof(prefix),
-        64u * 1024u * 1024u));
+        64u * 1024u * 1024u) == QW_STATUS_OK);
     CHECK(memcmp(prefix, expected, sizeof(prefix)) == 0);
-    CHECK(!qwlzma_inflate_xz(xz_stream, sizeof(xz_stream), output,
+    CHECK(qwlzma_inflate_xz(xz_stream, sizeof(xz_stream), output,
                                      sizeof(output) - 1u,
-                                     64u * 1024u * 1024u));
-    CHECK(!qwlzma_inflate_xz(xz_stream, sizeof(xz_stream), output,
-                                     sizeof(output), 1u));
-    CHECK(!qwlzma_inflate_xz_prefix(
-        xz_stream, 12u, output, sizeof(output), 64u * 1024u * 1024u));
+                                     64u * 1024u * 1024u) != QW_STATUS_OK);
+    CHECK(qwlzma_inflate_xz(xz_stream, sizeof(xz_stream), output,
+                                     sizeof(output), 1u) != QW_STATUS_OK);
+    CHECK(qwlzma_inflate_xz_prefix(
+        xz_stream, 12u, output, sizeof(output), 64u * 1024u * 1024u) != QW_STATUS_OK);
     memcpy(concatenated, xz_stream, sizeof(xz_stream));
     memcpy(concatenated + sizeof(xz_stream), xz_stream, sizeof(xz_stream));
-    CHECK(!qwlzma_inflate_xz(
+    CHECK(qwlzma_inflate_xz(
         concatenated, sizeof(concatenated), doubled_output,
-        sizeof(doubled_output), 64u * 1024u * 1024u));
+        sizeof(doubled_output), 64u * 1024u * 1024u) != QW_STATUS_OK);
 
     memcpy(damaged, xz_stream, sizeof(damaged));
     damaged[sizeof(damaged) - 30u] ^= 1u;
-    CHECK(!qwlzma_inflate_xz(damaged, sizeof(damaged), output,
+    CHECK(qwlzma_inflate_xz(damaged, sizeof(damaged), output,
                                      sizeof(output),
-                                     64u * 1024u * 1024u));
+                                     64u * 1024u * 1024u) != QW_STATUS_OK);
 
     /* A structurally valid XZ stream with zero blocks, produced by `printf '' |
      * xz` (32 bytes, CRC64 check, backward size 1). It must succeed and
@@ -87,13 +87,13 @@ int main(void)
         uint8_t empty_output[1] = {0xa5u};
         CHECK(qwlzma_inflate_xz(empty_stream, sizeof(empty_stream),
                                         empty_output, 0u,
-                                        64u * 1024u * 1024u));
+                                        64u * 1024u * 1024u) == QW_STATUS_OK);
         CHECK(empty_output[0] == 0xa5u);
         /* Empty input is never a valid stream. */
-        CHECK(!qwlzma_inflate_xz(empty_stream, 0u, empty_output, 0u,
-                                         64u * 1024u * 1024u));
-        CHECK(!qwlzma_inflate_xz(NULL, 0u, empty_output, 0u,
-                                         64u * 1024u * 1024u));
+        CHECK(qwlzma_inflate_xz(empty_stream, 0u, empty_output, 0u,
+                                         64u * 1024u * 1024u) != QW_STATUS_OK);
+        CHECK(qwlzma_inflate_xz(NULL, 0u, empty_output, 0u,
+                                         64u * 1024u * 1024u) != QW_STATUS_OK);
     }
     /* A block header may declare an arbitrary uncompressed size. Prefix mode
      * must reject a size above the caller's memory_limit before allocating it,
@@ -129,9 +129,9 @@ int main(void)
         crafted[26] = (uint8_t)((crc >> 16) & 0xffu);
         crafted[27] = (uint8_t)((crc >> 24) & 0xffu);
 
-        CHECK(!qwlzma_inflate_xz_prefix(
+        CHECK(qwlzma_inflate_xz_prefix(
             crafted, sizeof(crafted), tiny_output, sizeof(tiny_output),
-            64u * 1024u * 1024u));
+            64u * 1024u * 1024u) != QW_STATUS_OK);
     }
 
     puts("PASS: XZ known-answer, prefix, memory cap, integrity, empty-stream and empty-input vectors");

@@ -58,7 +58,7 @@ int main(int argc, char **argv) {
     unsigned char *output;
     size_t index;
     FILE *out;
-    int ok;
+    QwStatus ok;
 
     if (argc == 2 && strcmp(argv[1], "--version") == 0) {
         printf("lzmacmd 0.9.0 (abi %u)\n", (unsigned)qwlzma_abi_version());
@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
                 : qwlzma_inflate_xz(data, size, output, output_size,
                                     memory_limit);
     free(data);
-    if (!ok) {
+    if (ok != QW_STATUS_OK) {
         free(output);
         fprintf(stderr, "lzmacmd: cannot decode %s\n", argv[2]);
         return LZMA_EXIT_FORMAT;

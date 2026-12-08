@@ -100,18 +100,18 @@ int main(void)
                                    lzma1_properties,
                                    sizeof(lzma1_properties)};
     CHECK(qwlzma_inflate_7z_chain(&coder, 1u, lzma1_stream,
-        lzma1_size, output, sizeof(output), 256u * 1024u * 1024u));
+        lzma1_size, output, sizeof(output), 256u * 1024u * 1024u) == QW_STATUS_OK);
     CHECK(memcmp(output, expected, sizeof(output)) == 0);
-    CHECK(!qwlzma_inflate_7z_chain(&coder, 1u, lzma1_stream,
-        lzma1_size, output, sizeof(output), 1024u));
-    CHECK(!qwlzma_inflate_7z_chain(&coder, 1u, lzma1_stream,
-        lzma1_size, output, sizeof(output) - 1u, 256u * 1024u * 1024u));
+    CHECK(qwlzma_inflate_7z_chain(&coder, 1u, lzma1_stream,
+        lzma1_size, output, sizeof(output), 1024u) != QW_STATUS_OK);
+    CHECK(qwlzma_inflate_7z_chain(&coder, 1u, lzma1_stream,
+        lzma1_size, output, sizeof(output) - 1u, 256u * 1024u * 1024u) != QW_STATUS_OK);
 
     coder = (QwLzma7zCoder){QWLZMA_7Z_LZMA2_METHOD,
                                    lzma2_properties,
                                    sizeof(lzma2_properties)};
     CHECK(qwlzma_inflate_7z_chain(&coder, 1u, lzma2_stream,
-        lzma2_size, output, sizeof(output), 256u * 1024u * 1024u));
+        lzma2_size, output, sizeof(output), 256u * 1024u * 1024u) == QW_STATUS_OK);
     CHECK(memcmp(output, expected, sizeof(output)) == 0);
 
     {
@@ -125,7 +125,7 @@ int main(void)
         CHECK(qwlzma_inflate_7z_chain(
             coders, sizeof(coders) / sizeof(coders[0]), delta_stream,
             sizeof(delta_stream), filtered_output, sizeof(filtered_output),
-            1024u * 1024u));
+            1024u * 1024u) == QW_STATUS_OK);
         CHECK(memcmp(filtered_output, delta_expected,
                      sizeof(filtered_output)) == 0);
     }
@@ -139,19 +139,19 @@ int main(void)
         CHECK(qwlzma_inflate_7z_chain(
             coders, sizeof(coders) / sizeof(coders[0]), x86_stream,
             sizeof(x86_stream), filtered_output, sizeof(filtered_output),
-            1024u * 1024u));
+            1024u * 1024u) == QW_STATUS_OK);
         CHECK(memcmp(filtered_output, x86_expected,
                      sizeof(filtered_output)) == 0);
     }
 
     coder.method = UINT32_C(0xdeadbeef);
-    CHECK(!qwlzma_inflate_7z_chain(&coder, 1u, lzma2_stream,
-        lzma2_size, output, sizeof(output), 256u * 1024u * 1024u));
+    CHECK(qwlzma_inflate_7z_chain(&coder, 1u, lzma2_stream,
+        lzma2_size, output, sizeof(output), 256u * 1024u * 1024u) != QW_STATUS_OK);
     coder.properties = NULL;
     coder.properties_size = 0u;
-    CHECK(!qwlzma_inflate_7z_chain(
+    CHECK(qwlzma_inflate_7z_chain(
         &coder, 1u, one_byte_input, sizeof(one_byte_input), one_byte_output,
-        sizeof(one_byte_output), 1024u));
+        sizeof(one_byte_output), 1024u) != QW_STATUS_OK);
     puts("PASS: 7z LZMA, Delta, and BCJ known-answer vectors");
     return 0;
 }

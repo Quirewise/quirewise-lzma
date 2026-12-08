@@ -19,16 +19,30 @@ static int inflate_xz(const uint8_t *input, size_t input_size,
     return allow_prefix ? 1 : written == output_size;
 }
 
-int qwlzma_inflate_xz(const uint8_t *input, size_t input_size,
+static int qwlzma_inflate_xz_impl(const uint8_t *input, size_t input_size,
                               uint8_t *output, size_t output_size,
-                              size_t memory_limit)
-{
+                              size_t memory_limit){
     return inflate_xz(input, input_size, output, output_size, memory_limit, 0);
 }
+QwStatus qwlzma_inflate_xz(const uint8_t *input, size_t input_size,
+                              uint8_t *output, size_t output_size,
+                              size_t memory_limit) {
+    return qwlzma_inflate_xz_impl(input, input_size, output, output_size, memory_limit)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
 
-int qwlzma_inflate_xz_prefix(const uint8_t *input, size_t input_size,
+
+static int qwlzma_inflate_xz_prefix_impl(const uint8_t *input, size_t input_size,
                                      uint8_t *output, size_t output_size,
-                                     size_t memory_limit)
-{
+                                     size_t memory_limit){
     return inflate_xz(input, input_size, output, output_size, memory_limit, 1);
 }
+QwStatus qwlzma_inflate_xz_prefix(const uint8_t *input, size_t input_size,
+                                     uint8_t *output, size_t output_size,
+                                     size_t memory_limit) {
+    return qwlzma_inflate_xz_prefix_impl(input, input_size, output, output_size, memory_limit)
+               ? QW_STATUS_OK
+               : QW_STATUS_ERR_FORMAT;
+}
+
