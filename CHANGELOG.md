@@ -21,7 +21,7 @@ First release as a standalone repository; extracted from `quirewise-base`.
 ### Changed
 
 - The XZ/7z/LZMA implementation now lives here; `quirewise-base` keeps the
-  historical `qwbase_compression_inflate_xz*` and `..._7z_chain` entry points as
+  historical `qwlzma_inflate_xz*` and `..._7z_chain` entry points as
   a thin compatibility bridge.
-- `QwBaseCompression7zCoder` keeps its layout in the base header; the new
+- `QwLzma7zCoder` keeps its layout in the base header; the new
   `QwLzma7zCoder` is the native type.
