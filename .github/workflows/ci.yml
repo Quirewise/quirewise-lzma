@@ -132,7 +132,7 @@ jobs:
 
 
       - name: Configure
-        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DQUIREWISE_DEFLATE_SOURCE_DIR="$PWD/workspace/quirewise-deflate"
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DQUIREWISE_TYPES_SOURCE_DIR="$PWD/workspace/quirewise-types" -DQUIREWISE_DEFLATE_SOURCE_DIR="$PWD/workspace/quirewise-deflate"
 
       - name: Build
         run: cmake --build build --config Release
