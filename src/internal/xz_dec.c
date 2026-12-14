@@ -535,7 +535,6 @@ int qwlzma_xz_decode(const uint8_t *in, size_t in_size, uint8_t *out,
     size_t out_pos = 0;
     unsigned check_type;
     size_t check_len;
-    int block_count = 0;
 
     if (out_written) *out_written = 0u;
     if (!in || in_size < 12u || !memory_limit) return 0;
@@ -599,7 +598,6 @@ int qwlzma_xz_decode(const uint8_t *in, size_t in_size, uint8_t *out,
             if (want) memcpy(out + out_pos, block, want);
             out_pos += want;
             free(block);
-            ++block_count;
             if (allow_prefix && out_pos == out_size) {
                 if (out_written) *out_written = out_pos;
                 return 1;
